@@ -1,10 +1,16 @@
 # ElvUI
 
-ElvUI is a PowerShell module for working with ElvUI endpoints and updating the ElvUI addon.
+ElvUI is a PowerShell module for working with the Tukui API and updating the ElvUI addon.
 
 ## Installation
 
 Install the module from the PowerShell Gallery:
+
+```powershell
+Install-Module -Name ElvUI
+```
+
+Or with PSResourceGet:
 
 ```powershell
 Install-PSResource -Name ElvUI
