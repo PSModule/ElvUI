@@ -8,6 +8,7 @@ Install the module from the PowerShell Gallery:
 
 ```powershell
 Install-Module -Name ElvUI
+Import-Module -Name ElvUI
 ```
 
 Or with PSResourceGet:
@@ -25,7 +26,7 @@ Use PowerShell help and command discovery for module details:
 
 ```powershell
 Get-Command -Module ElvUI
-Get-Help <CommandName> -Examples
+Get-Help Install-ElvUI -Examples
 ```
 
 ## Contributing
