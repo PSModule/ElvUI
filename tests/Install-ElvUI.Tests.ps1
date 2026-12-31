@@ -1,4 +1,6 @@
-﻿[Diagnostics.CodeAnalysis.SuppressMessageAttribute(
+﻿#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '6.1.0'; MaximumVersion = '6.*' }
+
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute(
     'PSReviewUnusedParameter', '',
     Justification = 'Required for Pester tests'
 )]
@@ -19,16 +21,16 @@ param()
 
 Describe 'Install-ElvUI' {
     It 'Should be available' {
-        Get-Command Install-ElvUI -ErrorAction SilentlyContinue | Should -Not -BeNullOrEmpty
+        Get-Command Install-ElvUI -ErrorAction SilentlyContinue | Should-NotBeNull
     }
     It 'Should have WoWPath parameter' {
-        (Get-Command Install-ElvUI).Parameters.ContainsKey('WoWPath') | Should -BeTrue
+        (Get-Command Install-ElvUI).Parameters.ContainsKey('WoWPath') | Should-BeTrue
     }
     It 'Should have Flavor parameter' {
-        (Get-Command Install-ElvUI).Parameters.ContainsKey('Flavor') | Should -BeTrue
+        (Get-Command Install-ElvUI).Parameters.ContainsKey('Flavor') | Should-BeTrue
     }
     It 'Should throw when WoW path does not exist' {
-        { Install-ElvUI -WoWPath 'TestDrive:\NonExistent' } | Should -Throw
+        { Install-ElvUI -WoWPath 'TestDrive:\NonExistent' } | Should-Throw
     }
 
     BeforeAll {
