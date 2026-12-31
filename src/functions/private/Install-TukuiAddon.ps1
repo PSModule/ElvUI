@@ -42,6 +42,9 @@
         [PSCustomObject] $Addon
     )
 
+    # The public command already got approval for this install, so the file operations must not ask again.
+    $ConfirmPreference = 'None'
+
     $tempDir = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath "Tukui_$($Addon.Slug)_Update_$([guid]::NewGuid().ToString('N'))"
     try {
         if (Test-Path $tempDir) {
