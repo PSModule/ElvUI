@@ -1,4 +1,6 @@
-﻿[Diagnostics.CodeAnalysis.SuppressMessageAttribute(
+﻿#Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '6.1.0'; MaximumVersion = '6.*' }
+
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute(
     'PSReviewUnusedParameter', '',
     Justification = 'Required for Pester tests'
 )]
@@ -11,18 +13,18 @@ param()
 
 Describe 'Update-ElvUI' {
     It 'Should be available' {
-        Get-Command Update-ElvUI -ErrorAction SilentlyContinue | Should -Not -BeNullOrEmpty
+        Get-Command Update-ElvUI -ErrorAction SilentlyContinue | Should-NotBeNull
     }
     It 'Should have WoWPath parameter' {
-        (Get-Command Update-ElvUI).Parameters.ContainsKey('WoWPath') | Should -BeTrue
+        (Get-Command Update-ElvUI).Parameters.ContainsKey('WoWPath') | Should-BeTrue
     }
     It 'Should have Flavor parameter' {
-        (Get-Command Update-ElvUI).Parameters.ContainsKey('Flavor') | Should -BeTrue
+        (Get-Command Update-ElvUI).Parameters.ContainsKey('Flavor') | Should-BeTrue
     }
     It 'Should have Force parameter' {
-        (Get-Command Update-ElvUI).Parameters.ContainsKey('Force') | Should -BeTrue
+        (Get-Command Update-ElvUI).Parameters.ContainsKey('Force') | Should-BeTrue
     }
     It 'Should throw when WoW path does not exist' {
-        { Update-ElvUI -WoWPath 'TestDrive:\NonExistent' } | Should -Throw
+        { Update-ElvUI -WoWPath 'TestDrive:\NonExistent' } | Should-Throw
     }
 }

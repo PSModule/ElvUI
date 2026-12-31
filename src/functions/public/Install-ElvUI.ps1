@@ -22,6 +22,9 @@
         Install-ElvUI -Flavor '_classic_'
 
         Installs ElvUI to the Classic WoW AddOns folder.
+
+        .LINK
+        https://psmodule.io/ElvUI/Functions/Install-ElvUI/
     #>
     [CmdletBinding(SupportsShouldProcess)]
     param(
