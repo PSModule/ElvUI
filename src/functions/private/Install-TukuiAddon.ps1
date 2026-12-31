@@ -13,7 +13,24 @@
         Install-TukuiAddon -AddOnsPath 'C:\...\AddOns' -Addon $addon
 
         Downloads and installs ElvUI to the specified AddOns directory.
+
+        .INPUTS
+        None
+
+        You can't pipe objects to Install-TukuiAddon.
+
+        .OUTPUTS
+        System.Void
+
+        This function does not return output.
+
+        .LINK
+        https://psmodule.io/ElvUI/Functions/Install-ElvUI/
+
+        .LINK
+        https://psmodule.io/ElvUI/Functions/Update-ElvUI/
     #>
+    [OutputType([System.Void])]
     [CmdletBinding()]
     param(
         # The full path to the WoW AddOns directory.
@@ -35,7 +52,7 @@
         # Download
         $zipPath = Join-Path -Path $tempDir -ChildPath "$($Addon.Slug)-$($Addon.Version).zip"
         Write-Verbose "Downloading $($Addon.Name) $($Addon.Version) ..."
-        Invoke-WebRequest -Uri $Addon.DownloadUrl -OutFile $zipPath -ErrorAction Stop
+        Save-TukuiAddonArchive -Uri $Addon.DownloadUrl -Path $zipPath
 
         # Extract
         $extractPath = Join-Path -Path $tempDir -ChildPath 'extracted'
