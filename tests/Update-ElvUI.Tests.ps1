@@ -103,5 +103,14 @@ Describe 'Update-ElvUI' {
 
             { Update-ElvUI -WoWPath $wowPath -Flavor Forever } | Should -Throw -ExpectedMessage '*Forever*'
         }
+
+        It 'Completes Flavor with Auto and only the installed game versions' {
+            $wowPath = New-TestWoWFolder -InstalledVersion @{ '_classic_era_' = '15.00' }
+            $line = "Update-ElvUI -WoWPath '$wowPath' -Flavor "
+
+            $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
+
+            $completion.CompletionMatches.CompletionText | Should -Be @('Auto', 'ClassicEra')
+        }
     }
 }

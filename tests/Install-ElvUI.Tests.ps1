@@ -136,5 +136,30 @@ Describe 'Install-ElvUI' {
 
             { Install-ElvUI -WoWPath $wowPath -Flavor Auto, Retail } | Should -Throw -ExpectedMessage '*Auto*'
         }
+
+        It 'Throws when the game version name is unknown' {
+            $wowPath = New-TestWoWFolder -GameFolder '_retail_'
+
+            { Install-ElvUI -WoWPath $wowPath -Flavor '_retail_' } | Should -Throw -ExpectedMessage '*Unknown game version*'
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should -BeFalse
+        }
+
+        It 'Completes Flavor with Auto and only the installed game versions' {
+            $wowPath = New-TestWoWFolder -GameFolder '_retail_', '_forever_'
+            $line = "Install-ElvUI -WoWPath '$wowPath' -Flavor "
+
+            $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
+
+            $completion.CompletionMatches.CompletionText | Should -Be @('Auto', 'Retail', 'Forever')
+        }
+
+        It 'Completes Flavor with only Auto when no game version is installed' {
+            $wowPath = New-TestWoWFolder
+            $line = "Install-ElvUI -WoWPath '$wowPath' -Flavor "
+
+            $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
+
+            $completion.CompletionMatches.CompletionText | Should -Be @('Auto')
+        }
     }
 }
