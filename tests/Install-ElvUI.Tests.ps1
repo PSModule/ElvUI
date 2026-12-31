@@ -211,7 +211,7 @@ Import-Module -Name '$moduleFile'
             @{ Quote = '"' }
         ) {
             $wowPath = New-TestWoWFolder -GameFolder '_retail_', '_forever_'
-            $line = "Install-ElvUI -WoWPath '$wowPath' -Flavor $($Quote)Fo"
+            $line = "Install-ElvUI -WoWPath '$wowPath' -Flavor $($Quote)For"
 
             $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
 
