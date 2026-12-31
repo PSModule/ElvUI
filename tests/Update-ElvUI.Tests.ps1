@@ -20,18 +20,6 @@
 param()
 
 Describe 'Update-ElvUI' {
-    It 'Should be available' {
-        Get-Command Update-ElvUI -ErrorAction SilentlyContinue | Should-NotBeNull
-    }
-    It 'Should have WoWPath parameter' {
-        (Get-Command Update-ElvUI).Parameters.ContainsKey('WoWPath') | Should-BeTrue
-    }
-    It 'Should have Flavor parameter' {
-        (Get-Command Update-ElvUI).Parameters.ContainsKey('Flavor') | Should-BeTrue
-    }
-    It 'Should have Force parameter' {
-        (Get-Command Update-ElvUI).Parameters.ContainsKey('Force') | Should-BeTrue
-    }
     It 'Should throw when WoW path does not exist' {
         { Update-ElvUI -WoWPath 'TestDrive:\NonExistent' } | Should-Throw
     }
@@ -98,6 +86,24 @@ Describe 'Update-ElvUI' {
 
             Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_forever_' | Should-Be '16.05'
             Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_retail_' | Should-Be '15.00'
+        }
+
+        It 'Reinstalls a game version that is up to date with -Force' {
+            $wowPath = New-TestWoWFolder -InstalledVersion @{ '_forever_' = '16.05' }
+
+            Update-ElvUI -WoWPath $wowPath -Flavor Forever -Force
+
+            Test-Path -LiteralPath (Join-Path -Path $wowPath -ChildPath '_forever_\Interface\AddOns\ElvUI\marker.txt') | Should-BeFalse
+            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_forever_' | Should-Be '16.05'
+        }
+
+        It 'Changes nothing with -WhatIf' {
+            $wowPath = New-TestWoWFolder -InstalledVersion @{ '_forever_' = '15.00' }
+
+            Update-ElvUI -WoWPath $wowPath -WhatIf
+
+            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_forever_' | Should-Be '15.00'
+            Test-Path -LiteralPath (Join-Path -Path $wowPath -ChildPath '_forever_\Interface\AddOns\ElvUI\marker.txt') | Should-BeTrue
         }
 
         It 'Throws when the given game version is not installed' {

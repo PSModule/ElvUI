@@ -20,15 +20,6 @@
 param()
 
 Describe 'Install-ElvUI' {
-    It 'Should be available' {
-        Get-Command Install-ElvUI -ErrorAction SilentlyContinue | Should-NotBeNull
-    }
-    It 'Should have WoWPath parameter' {
-        (Get-Command Install-ElvUI).Parameters.ContainsKey('WoWPath') | Should-BeTrue
-    }
-    It 'Should have Flavor parameter' {
-        (Get-Command Install-ElvUI).Parameters.ContainsKey('Flavor') | Should-BeTrue
-    }
     It 'Should throw when WoW path does not exist' {
         { Install-ElvUI -WoWPath 'TestDrive:\NonExistent' } | Should-Throw
     }
@@ -174,6 +165,38 @@ Describe 'Install-ElvUI' {
             $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
 
             Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @('Auto', 'Retail', 'Forever')
+        }
+
+        It 'Completes Flavor names that start with the typed text, regardless of letter case' {
+            $wowPath = New-TestWoWFolder -GameFolder '_retail_', '_forever_'
+            $line = "Install-ElvUI -WoWPath '$wowPath' -Flavor fo"
+
+            $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
+
+            Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @('Forever')
+        }
+
+        It 'Changes nothing with -WhatIf' {
+            $wowPath = New-TestWoWFolder -GameFolder '_retail_', '_forever_'
+            $script:downloadCount = 0
+            Mock -ModuleName ElvUI Save-TukuiAddonArchive {
+                $script:downloadCount++
+                Copy-Item -LiteralPath $script:packageZip -Destination $Path
+            }
+
+            Install-ElvUI -WoWPath $wowPath -WhatIf
+
+            Should-Be -Actual $script:downloadCount -Expected 0
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should-BeFalse
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should-BeFalse
+        }
+
+        It 'Shows the game version name in the -Verbose output' {
+            $wowPath = New-TestWoWFolder -GameFolder '_forever_'
+
+            $verbose = Install-ElvUI -WoWPath $wowPath -Flavor Forever -Verbose 4>&1
+
+            @($verbose.Message) -like '`[Forever`] Installing ElvUI 16.05*' | Should-NotBeNull
         }
 
         It 'Completes Flavor with only Auto when no game version is installed' {
