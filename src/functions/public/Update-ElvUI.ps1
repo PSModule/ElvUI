@@ -27,6 +27,9 @@
         Update-ElvUI -Force
 
         Reinstalls ElvUI even if the installed version matches the latest.
+
+        .LINK
+        https://psmodule.io/ElvUI/Functions/Update-ElvUI/
     #>
     [CmdletBinding(SupportsShouldProcess)]
     param(
