@@ -31,55 +31,55 @@ Describe 'Install-ElvUI' {
         { Install-ElvUI -WoWPath 'TestDrive:\NonExistent' } | Should -Throw
     }
 
-    Context 'Game version selection' {
-        BeforeAll {
-            # The Tukui API and download are replaced with a local package so the real install runs offline.
-            $packageSource = Join-Path -Path $TestDrive -ChildPath 'package'
-            foreach ($name in 'ElvUI', 'ElvUI_Libraries', 'ElvUI_Options') {
-                $null = New-Item -ItemType Directory -Path (Join-Path -Path $packageSource -ChildPath $name)
-                Set-Content -Path (Join-Path -Path $packageSource -ChildPath "$name\$name.toc") -Value '## Version: v16.05'
-            }
-            $script:packageZip = Join-Path -Path $TestDrive -ChildPath 'elvui.zip'
-            Compress-Archive -Path (Join-Path -Path $packageSource -ChildPath '*') -DestinationPath $script:packageZip
+    BeforeAll {
+        # The Tukui API and download are replaced with a local package so the real install runs offline.
+        $packageSource = Join-Path -Path $TestDrive -ChildPath 'package'
+        foreach ($name in 'ElvUI', 'ElvUI_Libraries', 'ElvUI_Options') {
+            $null = New-Item -ItemType Directory -Path (Join-Path -Path $packageSource -ChildPath $name)
+            Set-Content -Path (Join-Path -Path $packageSource -ChildPath "$name\$name.toc") -Value '## Version: v16.05'
+        }
+        $script:packageZip = Join-Path -Path $TestDrive -ChildPath 'elvui.zip'
+        Compress-Archive -Path (Join-Path -Path $packageSource -ChildPath '*') -DestinationPath $script:packageZip
 
-            Mock -ModuleName ElvUI Get-TukuiAddon {
-                [PSCustomObject]@{
-                    Name        = 'ElvUI'
-                    Slug        = 'elvui'
-                    Version     = '16.05'
-                    DownloadUrl = 'https://example.invalid/elvui.zip'
-                    Directories = @('ElvUI', 'ElvUI_Libraries', 'ElvUI_Options')
-                }
-            }
-            Mock -ModuleName ElvUI Invoke-WebRequest { Copy-Item -LiteralPath $script:packageZip -Destination $OutFile }
-
-            function New-TestWoWFolder {
-                param(
-                    [string[]] $GameFolder,
-                    [switch] $WithoutAddOns
-                )
-                $wowPath = Join-Path -Path $TestDrive -ChildPath ([guid]::NewGuid().ToString('N'))
-                $null = New-Item -ItemType Directory -Path $wowPath
-                foreach ($folder in $GameFolder) {
-                    $gamePath = Join-Path -Path $wowPath -ChildPath $folder
-                    if ($WithoutAddOns) {
-                        $null = New-Item -ItemType Directory -Path $gamePath
-                    } else {
-                        $null = New-Item -ItemType Directory -Path (Join-Path -Path $gamePath -ChildPath 'Interface\AddOns')
-                    }
-                }
-                $wowPath
-            }
-
-            function Test-ElvUIInstalled {
-                param(
-                    [string] $WoWPath,
-                    [string] $GameFolder
-                )
-                Test-Path -LiteralPath (Join-Path -Path $WoWPath -ChildPath "$GameFolder\Interface\AddOns\ElvUI\ElvUI.toc")
+        Mock -ModuleName ElvUI Get-TukuiAddon {
+            [PSCustomObject]@{
+                Name        = 'ElvUI'
+                Slug        = 'elvui'
+                Version     = '16.05'
+                DownloadUrl = 'https://example.invalid/elvui.zip'
+                Directories = @('ElvUI', 'ElvUI_Libraries', 'ElvUI_Options')
             }
         }
+        Mock -ModuleName ElvUI Invoke-WebRequest { Copy-Item -LiteralPath $script:packageZip -Destination $OutFile }
 
+        function New-TestWoWFolder {
+            param(
+                [string[]] $GameFolder,
+                [switch] $WithoutAddOns
+            )
+            $wowPath = Join-Path -Path $TestDrive -ChildPath ([guid]::NewGuid().ToString('N'))
+            $null = New-Item -ItemType Directory -Path $wowPath
+            foreach ($folder in $GameFolder) {
+                $gamePath = Join-Path -Path $wowPath -ChildPath $folder
+                if ($WithoutAddOns) {
+                    $null = New-Item -ItemType Directory -Path $gamePath
+                } else {
+                    $null = New-Item -ItemType Directory -Path (Join-Path -Path $gamePath -ChildPath 'Interface\AddOns')
+                }
+            }
+            $wowPath
+        }
+
+        function Test-ElvUIInstalled {
+            param(
+                [string] $WoWPath,
+                [string] $GameFolder
+            )
+            Test-Path -LiteralPath (Join-Path -Path $WoWPath -ChildPath "$GameFolder\Interface\AddOns\ElvUI\ElvUI.toc")
+        }
+    }
+
+    Context 'Game version selection' {
         It 'Installs into every installed game version when no Flavor is given' {
             $wowPath = New-TestWoWFolder -GameFolder '_retail_', '_forever_'
 
@@ -160,6 +160,49 @@ Describe 'Install-ElvUI' {
             $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
 
             $completion.CompletionMatches.CompletionText | Should -Be @('Auto')
+        }
+    }
+
+    Context 'Default WoW installation folder' {
+        BeforeAll {
+            $script:originalDefaultPath = InModuleScope ElvUI { $script:WoWDefaultPath }
+        }
+
+        BeforeEach {
+            # The installer default is replaced with a test folder so the test does not change a real WoW installation.
+            $wowPath = New-TestWoWFolder -GameFolder '_forever_'
+            InModuleScope ElvUI -Parameters @{ Path = $wowPath } {
+                param($Path)
+                $script:WoWDefaultPath = $Path
+            }
+
+            # Safety guard: stop before the test can change a real WoW installation.
+            $resolvedPaths = InModuleScope ElvUI { Get-WoWAddOnsPath | Select-Object -ExpandProperty AddOnsPath }
+            $resolvedPaths | Should -Not -BeNullOrEmpty
+            foreach ($resolvedPath in $resolvedPaths) {
+                $resolvedPath | Should -BeLike "$TestDrive*"
+            }
+        }
+
+        AfterEach {
+            InModuleScope ElvUI -Parameters @{ Path = $script:originalDefaultPath } {
+                param($Path)
+                $script:WoWDefaultPath = $Path
+            }
+        }
+
+        It 'Installs into the default folder when WoWPath is not given' {
+            Install-ElvUI
+
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should -BeTrue
+        }
+
+        It 'Completes Flavor from the default folder when WoWPath is not given' {
+            $line = 'Install-ElvUI -Flavor '
+
+            $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
+
+            $completion.CompletionMatches.CompletionText | Should -Be @('Auto', 'Forever')
         }
     }
 }
