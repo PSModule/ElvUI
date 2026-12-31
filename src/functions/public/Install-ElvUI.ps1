@@ -25,6 +25,9 @@
         Install-ElvUI -WoWPath 'D:\Games\World of Warcraft' -Flavor Retail, ClassicEra
 
         Installs ElvUI into Retail and Classic Era, using a custom WoW installation path.
+
+        .LINK
+        https://psmodule.io/ElvUI/Functions/Install-ElvUI/
     #>
     [CmdletBinding(SupportsShouldProcess)]
     param(
