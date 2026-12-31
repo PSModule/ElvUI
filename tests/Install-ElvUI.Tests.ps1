@@ -117,10 +117,35 @@ Describe 'Install-ElvUI' {
             Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should-BeTrue
         }
 
-        It 'Asks for confirmation only one time for each game version' {
-            $saveCommand = InModuleScope ElvUI { Get-Command -Name Save-TukuiAddonArchive -CommandType Function }
+        It 'Installs without another prompt after the install is approved with -Confirm' {
+            # -Confirm sets $ConfirmPreference to 'Low' for all code that the approved install runs.
+            # A non-interactive process fails at once on a prompt, so any extra prompt fails this test.
+            # Only the network call is replaced; Invoke-WebRequest is shadowed so that Save-TukuiAddonArchive still runs.
+            $addOnsPath = Join-Path -Path (New-TestWoWFolder -GameFolder '_forever_') -ChildPath '_forever_\Interface\AddOns'
+            $moduleBase = (Get-Module -Name ElvUI).ModuleBase
+            $child = @"
+`$ErrorActionPreference = 'Stop'
+Import-Module -Name '$moduleBase'
+& (Get-Module -Name ElvUI) {
+    `$script:packageZip = '$script:packageZip'
+    function script:Invoke-WebRequest { param(`$Uri, `$OutFile, `$ErrorAction) Copy-Item -LiteralPath `$script:packageZip -Destination `$OutFile }
+    `$ConfirmPreference = 'Low'
+    `$addon = [PSCustomObject]@{
+        Name        = 'ElvUI'
+        Slug        = 'elvui'
+        Version     = '16.05'
+        DownloadUrl = 'https://example.invalid/elvui.zip'
+        Directories = @('ElvUI', 'ElvUI_Libraries', 'ElvUI_Options')
+    }
+    Install-TukuiAddon -AddOnsPath '$addOnsPath' -Addon `$addon
+}
+"@
+            $pwsh = (Get-Process -Id $PID).Path
 
-            $saveCommand.Parameters.ContainsKey('Confirm') | Should-BeFalse
+            $output = & $pwsh -NoProfile -NonInteractive -Command $child 2>&1
+
+            Should-Be -Actual $LASTEXITCODE -Expected 0 -Because "the install must not prompt again: $output"
+            Test-Path -LiteralPath (Join-Path -Path $addOnsPath -ChildPath 'ElvUI\ElvUI.toc') | Should-BeTrue
         }
 
         It 'Creates Interface\AddOns when the game folder does not have it' {
