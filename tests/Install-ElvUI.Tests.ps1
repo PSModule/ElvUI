@@ -203,7 +203,8 @@ Describe 'Install-ElvUI' {
         }
 
         It 'Throws with the next step when the WoWPath drive does not exist' {
-            { Install-ElvUI -WoWPath 'NoSuchDrive:\World of Warcraft' } | Should-Throw -ExceptionMessage '*No World of Warcraft game version*Use -WoWPath*'
+            $expectedMessage = '*No World of Warcraft game version*Use -WoWPath*'
+            { Install-ElvUI -WoWPath 'NoSuchDrive:\World of Warcraft' } | Should-Throw -ExceptionMessage $expectedMessage
         }
     }
 
