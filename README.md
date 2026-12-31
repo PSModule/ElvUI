@@ -33,6 +33,8 @@ Update-ElvUI
 
 By default, the module finds every game version that is installed in the World of Warcraft folder
 (for example Retail and WoW: Forever) and installs or updates ElvUI in each of them.
+The default folder is the Battle.net installer default: `C:\Program Files (x86)\World of Warcraft` on Windows
+and `/Applications/World of Warcraft` on macOS. Use `-WoWPath` for a different folder.
 
 ### Force reinstall even if already up to date
 
