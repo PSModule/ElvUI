@@ -49,6 +49,7 @@ Install-ElvUI
 ### Target specific game versions
 
 Use `-Flavor` to select one or more game versions. You do not have to know the game folder names.
+Tab completion for `-Flavor` shows `Auto` and only the game versions that are installed in `-WoWPath`.
 
 | Flavor       | Game version                     | Game folder      |
 |--------------|----------------------------------|------------------|
