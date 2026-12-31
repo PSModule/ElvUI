@@ -61,14 +61,18 @@
             throw "$message Use -WoWPath to select the World of Warcraft installation folder."
         }
     } else {
-        $selected = $Flavor | Select-Object -Unique
+        $selected = foreach ($name in $Flavor) {
+            $officialName = @($script:WoWFlavors.Keys) | Where-Object { $_ -eq $name }
+            if (-not $officialName) {
+                throw "Unknown game version '$name'. Use one of these values: $validNames."
+            }
+            $officialName
+        }
+        $selected = $selected | Select-Object -Unique
     }
 
     foreach ($name in $selected) {
-        if (-not $script:WoWFlavors.Contains($name)) {
-            throw "Unknown game version '$name'. Use one of these values: $validNames."
-        }
-        $gamePath = Join-Path -Path $WoWPath -ChildPath $script:WoWFlavors[$name]
+        $gamePath = [System.IO.Path]::Combine($WoWPath, $script:WoWFlavors[$name])
         if (-not (Test-Path -LiteralPath $gamePath -PathType Container)) {
             $message = "Game version '$name' is not installed. Folder not found: $gamePath."
             throw "$message Install the game version, or use -WoWPath to select another installation folder."
