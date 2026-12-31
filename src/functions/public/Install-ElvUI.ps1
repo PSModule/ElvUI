@@ -26,15 +26,26 @@
 
         Installs ElvUI into Retail and Classic Era, using a custom WoW installation path.
 
+        .INPUTS
+        None
+
+        You can't pipe objects to Install-ElvUI.
+
+        .OUTPUTS
+        System.Void
+
+        This command does not return output.
+
         .LINK
         https://psmodule.io/ElvUI/Functions/Install-ElvUI/
     #>
+    [OutputType([System.Void])]
     [CmdletBinding(SupportsShouldProcess)]
     param(
         # Path to the World of Warcraft installation folder. The default is the Battle.net installer default:
         # 'C:\Program Files (x86)\World of Warcraft' on Windows and '/Applications/World of Warcraft' on macOS.
         [Parameter()]
-        [string] $WoWPath = $script:WoWDefaultPath,
+        [string] $WoWPath = (Get-WoWDefaultPath),
 
         # Game versions to target: Auto, Retail, Classic, ClassicEra, or Forever.
         # 'Auto' targets all installed game versions. Tab completion shows only the installed game versions.
