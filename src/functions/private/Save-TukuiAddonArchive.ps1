@@ -29,7 +29,7 @@
         https://psmodule.io/ElvUI/Functions/Update-ElvUI/
     #>
     [OutputType([System.Void])]
-    [CmdletBinding(SupportsShouldProcess)]
+    [CmdletBinding()]
     param(
         # The download URL of the addon archive.
         [Parameter(Mandatory)]
@@ -40,7 +40,5 @@
         [string] $Path
     )
 
-    if ($PSCmdlet.ShouldProcess($Path, "Download $Uri")) {
-        Invoke-WebRequest -Uri $Uri -OutFile $Path -ErrorAction Stop
-    }
+    Invoke-WebRequest -Uri $Uri -OutFile $Path -ErrorAction Stop
 }
