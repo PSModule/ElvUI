@@ -12,6 +12,14 @@
 param()
 
 Describe 'ElvUI' {
+    It 'Uses the Battle.net installer default folder for this platform' {
+        # Battle.net installs to /Applications on macOS and to Program Files (x86) on Windows. There is no Linux client.
+        $expected = if ($IsMacOS) { '/Applications/World of Warcraft' } else { 'C:\Program Files (x86)\World of Warcraft' }
+
+        $defaultPath = InModuleScope ElvUI { Get-WoWDefaultPath }
+
+        Should-Be -Actual $defaultPath -Expected $expected
+    }
     Context '<Name>' -ForEach @(
         @{ Name = 'Install-ElvUI'; Parameters = @('WoWPath', 'Flavor') }
         @{ Name = 'Update-ElvUI'; Parameters = @('WoWPath', 'Flavor', 'Force') }
