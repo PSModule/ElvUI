@@ -206,6 +206,32 @@ Import-Module -Name '$moduleFile'
             Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @('Forever')
         }
 
+        It 'Completes Flavor with a single-quoted value when the typed text starts with <Quote>' -ForEach @(
+            @{ Quote = "'" }
+            @{ Quote = '"' }
+        ) {
+            $wowPath = New-TestWoWFolder -GameFolder '_retail_', '_forever_'
+            $line = "Install-ElvUI -WoWPath '$wowPath' -Flavor $($Quote)Fo"
+
+            $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
+
+            Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @("'Forever'")
+        }
+
+        It 'Completes Flavor with a single-quoted value when the name has a space' {
+            $wowPath = New-TestWoWFolder -GameFolder '_test_'
+            InModuleScope ElvUI { $script:WoWFlavors["Test's Version"] = '_test_' }
+            try {
+                $line = "Install-ElvUI -WoWPath '$wowPath' -Flavor Test"
+
+                $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
+
+                Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @("'Test''s Version'")
+            } finally {
+                InModuleScope ElvUI { $script:WoWFlavors.Remove("Test's Version") }
+            }
+        }
+
         It 'Changes nothing with -WhatIf' {
             $wowPath = New-TestWoWFolder -GameFolder '_retail_', '_forever_'
             $script:downloadCount = 0
