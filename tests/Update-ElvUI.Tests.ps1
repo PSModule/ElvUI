@@ -87,8 +87,8 @@ Describe 'Update-ElvUI' {
 
             Update-ElvUI -WoWPath $wowPath
 
-            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_forever_' | Should -Be '16.05'
-            Join-Path -Path $wowPath -ChildPath '_retail_\Interface\AddOns\ElvUI\marker.txt' | Should -Exist
+            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_forever_' | Should-Be '16.05'
+            Test-Path -LiteralPath (Join-Path -Path $wowPath -ChildPath '_retail_\Interface\AddOns\ElvUI\marker.txt') | Should-BeTrue
         }
 
         It 'Updates only Forever when Flavor is Forever' {
@@ -96,14 +96,14 @@ Describe 'Update-ElvUI' {
 
             Update-ElvUI -WoWPath $wowPath -Flavor Forever
 
-            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_forever_' | Should -Be '16.05'
-            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_retail_' | Should -Be '15.00'
+            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_forever_' | Should-Be '16.05'
+            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_retail_' | Should-Be '15.00'
         }
 
         It 'Throws when the given game version is not installed' {
             $wowPath = New-TestWoWFolder -InstalledVersion @{ '_retail_' = '15.00' }
 
-            { Update-ElvUI -WoWPath $wowPath -Flavor Forever } | Should -Throw -ExpectedMessage '*Forever*'
+            { Update-ElvUI -WoWPath $wowPath -Flavor Forever } | Should-Throw -ExceptionMessage '*Forever*'
         }
 
         It 'Completes Flavor with Auto and only the installed game versions' {
@@ -112,7 +112,7 @@ Describe 'Update-ElvUI' {
 
             $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
 
-            $completion.CompletionMatches.CompletionText | Should -Be @('Auto', 'ClassicEra')
+            Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @('Auto', 'ClassicEra')
         }
     }
 }

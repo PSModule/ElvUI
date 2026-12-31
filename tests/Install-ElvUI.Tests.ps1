@@ -87,9 +87,9 @@ Describe 'Install-ElvUI' {
 
             Install-ElvUI -WoWPath $wowPath
 
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should -BeTrue
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should -BeTrue
-            Join-Path -Path $wowPath -ChildPath '_classic_' | Should -Not -Exist
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should-BeTrue
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should-BeTrue
+            Test-Path -LiteralPath (Join-Path -Path $wowPath -ChildPath '_classic_') | Should-BeFalse
         }
 
         It 'Installs only into Forever when Flavor is Forever' {
@@ -97,8 +97,8 @@ Describe 'Install-ElvUI' {
 
             Install-ElvUI -WoWPath $wowPath -Flavor Forever
 
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should -BeTrue
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should -BeFalse
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should-BeTrue
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should-BeFalse
         }
 
         It 'Installs into each given game version' {
@@ -106,10 +106,10 @@ Describe 'Install-ElvUI' {
 
             Install-ElvUI -WoWPath $wowPath -Flavor Classic, ClassicEra
 
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_classic_' | Should -BeTrue
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_classic_era_' | Should -BeTrue
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should -BeFalse
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should -BeFalse
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_classic_' | Should-BeTrue
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_classic_era_' | Should-BeTrue
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should-BeFalse
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should-BeFalse
         }
 
         It 'Creates Interface\AddOns when the game folder does not have it' {
@@ -117,33 +117,33 @@ Describe 'Install-ElvUI' {
 
             Install-ElvUI -WoWPath $wowPath -Flavor Forever
 
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should -BeTrue
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should-BeTrue
         }
 
         It 'Throws when no game version is installed' {
             $wowPath = New-TestWoWFolder
 
-            { Install-ElvUI -WoWPath $wowPath } | Should -Throw -ExpectedMessage '*No World of Warcraft game version*'
+            { Install-ElvUI -WoWPath $wowPath } | Should-Throw -ExceptionMessage '*No World of Warcraft game version*'
         }
 
         It 'Throws when the given game version is not installed' {
             $wowPath = New-TestWoWFolder -GameFolder '_retail_'
 
-            { Install-ElvUI -WoWPath $wowPath -Flavor Forever } | Should -Throw -ExpectedMessage '*Forever*'
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should -BeFalse
+            { Install-ElvUI -WoWPath $wowPath -Flavor Forever } | Should-Throw -ExceptionMessage '*Forever*'
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should-BeFalse
         }
 
         It 'Throws when Auto is combined with another game version' {
             $wowPath = New-TestWoWFolder -GameFolder '_retail_'
 
-            { Install-ElvUI -WoWPath $wowPath -Flavor Auto, Retail } | Should -Throw -ExpectedMessage '*Auto*'
+            { Install-ElvUI -WoWPath $wowPath -Flavor Auto, Retail } | Should-Throw -ExceptionMessage '*Auto*'
         }
 
         It 'Throws when the game version name is unknown' {
             $wowPath = New-TestWoWFolder -GameFolder '_retail_'
 
-            { Install-ElvUI -WoWPath $wowPath -Flavor '_retail_' } | Should -Throw -ExpectedMessage '*Unknown game version*'
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should -BeFalse
+            { Install-ElvUI -WoWPath $wowPath -Flavor '_retail_' } | Should-Throw -ExceptionMessage '*Unknown game version*'
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should-BeFalse
         }
 
         It 'Completes Flavor with Auto and only the installed game versions' {
@@ -152,7 +152,7 @@ Describe 'Install-ElvUI' {
 
             $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
 
-            $completion.CompletionMatches.CompletionText | Should -Be @('Auto', 'Retail', 'Forever')
+            Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @('Auto', 'Retail', 'Forever')
         }
 
         It 'Completes Flavor with only Auto when no game version is installed' {
@@ -161,7 +161,7 @@ Describe 'Install-ElvUI' {
 
             $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
 
-            $completion.CompletionMatches.CompletionText | Should -Be @('Auto')
+            Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @('Auto')
         }
     }
 
@@ -180,9 +180,9 @@ Describe 'Install-ElvUI' {
 
             # Safety guard: stop before the test can change a real WoW installation.
             $resolvedPaths = InModuleScope ElvUI { Get-WoWAddOnsPath | Select-Object -ExpandProperty AddOnsPath }
-            $resolvedPaths | Should -Not -BeNullOrEmpty
+            @($resolvedPaths).Count | Should-BeGreaterThan 0
             foreach ($resolvedPath in $resolvedPaths) {
-                $resolvedPath | Should -BeLike "$TestDrive*"
+                $resolvedPath | Should-BeLikeString "$TestDrive*"
             }
         }
 
@@ -196,7 +196,7 @@ Describe 'Install-ElvUI' {
         It 'Installs into the default folder when WoWPath is not given' {
             Install-ElvUI
 
-            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should -BeTrue
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should-BeTrue
         }
 
         It 'Completes Flavor from the default folder when WoWPath is not given' {
@@ -204,7 +204,7 @@ Describe 'Install-ElvUI' {
 
             $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
 
-            $completion.CompletionMatches.CompletionText | Should -Be @('Auto', 'Forever')
+            Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @('Auto', 'Forever')
         }
     }
 }
