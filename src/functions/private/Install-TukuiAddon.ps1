@@ -13,7 +13,24 @@
         Install-TukuiAddon -AddOnsPath 'C:\...\AddOns' -Addon $addon
 
         Downloads and installs ElvUI to the specified AddOns directory.
+
+        .INPUTS
+        None
+
+        You can't pipe objects to Install-TukuiAddon.
+
+        .OUTPUTS
+        System.Void
+
+        This function does not return output.
+
+        .LINK
+        https://psmodule.io/ElvUI/Functions/Install-ElvUI/
+
+        .LINK
+        https://psmodule.io/ElvUI/Functions/Update-ElvUI/
     #>
+    [OutputType([System.Void])]
     [CmdletBinding()]
     param(
         # The full path to the WoW AddOns directory.
@@ -25,6 +42,9 @@
         [PSCustomObject] $Addon
     )
 
+    # The public command already got approval for this install, so the file operations must not ask again.
+    $ConfirmPreference = 'None'
+
     $tempDir = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath "Tukui_$($Addon.Slug)_Update_$([guid]::NewGuid().ToString('N'))"
     try {
         if (Test-Path $tempDir) {
@@ -35,7 +55,7 @@
         # Download
         $zipPath = Join-Path -Path $tempDir -ChildPath "$($Addon.Slug)-$($Addon.Version).zip"
         Write-Verbose "Downloading $($Addon.Name) $($Addon.Version) ..."
-        Invoke-WebRequest -Uri $Addon.DownloadUrl -OutFile $zipPath -ErrorAction Stop
+        Save-TukuiAddonArchive -Uri $Addon.DownloadUrl -Path $zipPath
 
         # Extract
         $extractPath = Join-Path -Path $tempDir -ChildPath 'extracted'
@@ -43,6 +63,10 @@
         Expand-Archive -Path $zipPath -DestinationPath $extractPath -Force -ErrorAction Stop
 
         # Remove old addon folders matching the known directory names
+        if (-not (Test-Path -LiteralPath $AddOnsPath)) {
+            Write-Verbose "  Creating $AddOnsPath"
+            $null = New-Item -ItemType Directory -Path $AddOnsPath -Force -ErrorAction Stop
+        }
         $normalizedAddOnsPath = [System.IO.Path]::GetFullPath($AddOnsPath)
         $trimChars = @([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
         $normalizedAddOnsPath = $normalizedAddOnsPath.TrimEnd($trimChars) + [System.IO.Path]::DirectorySeparatorChar

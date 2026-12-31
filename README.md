@@ -31,6 +31,11 @@ Import-Module -Name ElvUI
 Update-ElvUI
 ```
 
+By default, the module finds every game version that is installed in the World of Warcraft folder
+(for example Retail and WoW: Forever) and installs or updates ElvUI in each of them.
+The default folder is the Battle.net installer default: `C:\Program Files (x86)\World of Warcraft` on Windows
+and `/Applications/World of Warcraft` on macOS. Use `-WoWPath` for a different folder.
+
 ### Force reinstall even if already up to date
 
 ```powershell
@@ -43,10 +48,22 @@ Update-ElvUI -Force
 Install-ElvUI
 ```
 
-### Target a different WoW installation or flavor
+### Target specific game versions
+
+Use `-Flavor` to select one or more game versions. You do not have to know the game folder names.
+Tab completion for `-Flavor` shows `Auto` and only the game versions that are installed in `-WoWPath`.
+
+| Flavor       | Game version                     | Game folder      |
+|--------------|----------------------------------|------------------|
+| `Auto`       | All installed game versions      | (default)        |
+| `Retail`     | World of Warcraft                | `_retail_`       |
+| `Classic`    | Classic progression realms       | `_classic_`      |
+| `ClassicEra` | Classic Era                      | `_classic_era_`  |
+| `Forever`    | WoW: Forever                     | `_forever_`      |
 
 ```powershell
-Update-ElvUI -WoWPath 'D:\Games\World of Warcraft' -Flavor '_classic_'
+Update-ElvUI -Flavor Forever
+Install-ElvUI -WoWPath 'D:\Games\World of Warcraft' -Flavor Retail, ClassicEra
 ```
 
 ### Find more examples
