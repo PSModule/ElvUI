@@ -25,4 +25,75 @@ Describe 'Update-ElvUI' {
     It 'Should throw when WoW path does not exist' {
         { Update-ElvUI -WoWPath 'TestDrive:\NonExistent' } | Should -Throw
     }
+
+    Context 'Game version selection' {
+        BeforeAll {
+            # The Tukui API and download are replaced with a local package so the real update runs offline.
+            $packageSource = Join-Path -Path $TestDrive -ChildPath 'package'
+            foreach ($name in 'ElvUI', 'ElvUI_Libraries', 'ElvUI_Options') {
+                $null = New-Item -ItemType Directory -Path (Join-Path -Path $packageSource -ChildPath $name)
+                Set-Content -Path (Join-Path -Path $packageSource -ChildPath "$name\$name.toc") -Value '## Version: v16.05'
+            }
+            $script:packageZip = Join-Path -Path $TestDrive -ChildPath 'elvui.zip'
+            Compress-Archive -Path (Join-Path -Path $packageSource -ChildPath '*') -DestinationPath $script:packageZip
+
+            Mock -ModuleName ElvUI Get-TukuiAddon {
+                [PSCustomObject]@{
+                    Name        = 'ElvUI'
+                    Slug        = 'elvui'
+                    Version     = '16.05'
+                    DownloadUrl = 'https://example.invalid/elvui.zip'
+                    Directories = @('ElvUI', 'ElvUI_Libraries', 'ElvUI_Options')
+                }
+            }
+            Mock -ModuleName ElvUI Invoke-WebRequest { Copy-Item -LiteralPath $script:packageZip -Destination $OutFile }
+
+            function New-TestWoWFolder {
+                param(
+                    [hashtable] $InstalledVersion
+                )
+                $wowPath = Join-Path -Path $TestDrive -ChildPath ([guid]::NewGuid().ToString('N'))
+                foreach ($folder in $InstalledVersion.Keys) {
+                    $elvuiPath = Join-Path -Path $wowPath -ChildPath "$folder\Interface\AddOns\ElvUI"
+                    $null = New-Item -ItemType Directory -Path $elvuiPath
+                    Set-Content -Path (Join-Path -Path $elvuiPath -ChildPath 'ElvUI.toc') -Value "## Version: v$($InstalledVersion[$folder])"
+                    Set-Content -Path (Join-Path -Path $elvuiPath -ChildPath 'marker.txt') -Value 'not replaced'
+                }
+                $wowPath
+            }
+
+            function Get-TestInstalledVersion {
+                param(
+                    [string] $WoWPath,
+                    [string] $GameFolder
+                )
+                $toc = Get-Content -LiteralPath (Join-Path -Path $WoWPath -ChildPath "$GameFolder\Interface\AddOns\ElvUI\ElvUI.toc") -Raw
+                ($toc -replace '## Version: v', '').Trim()
+            }
+        }
+
+        It 'Updates only the installed game versions that are out of date when no Flavor is given' {
+            $wowPath = New-TestWoWFolder -InstalledVersion @{ '_retail_' = '16.05'; '_forever_' = '15.00' }
+
+            Update-ElvUI -WoWPath $wowPath
+
+            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_forever_' | Should -Be '16.05'
+            Join-Path -Path $wowPath -ChildPath '_retail_\Interface\AddOns\ElvUI\marker.txt' | Should -Exist
+        }
+
+        It 'Updates only Forever when Flavor is Forever' {
+            $wowPath = New-TestWoWFolder -InstalledVersion @{ '_retail_' = '15.00'; '_forever_' = '15.00' }
+
+            Update-ElvUI -WoWPath $wowPath -Flavor Forever
+
+            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_forever_' | Should -Be '16.05'
+            Get-TestInstalledVersion -WoWPath $wowPath -GameFolder '_retail_' | Should -Be '15.00'
+        }
+
+        It 'Throws when the given game version is not installed' {
+            $wowPath = New-TestWoWFolder -InstalledVersion @{ '_retail_' = '15.00' }
+
+            { Update-ElvUI -WoWPath $wowPath -Flavor Forever } | Should -Throw -ExpectedMessage '*Forever*'
+        }
+    }
 }
