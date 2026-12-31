@@ -112,6 +112,26 @@ Describe 'Install-ElvUI' {
             Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_forever_' | Should-BeFalse
         }
 
+        It 'Installs one time when the same game version is given with different letter case' {
+            $wowPath = New-TestWoWFolder -GameFolder '_retail_'
+            $script:downloadCount = 0
+            Mock -ModuleName ElvUI Save-TukuiAddonArchive {
+                $script:downloadCount++
+                Copy-Item -LiteralPath $script:packageZip -Destination $Path
+            }
+
+            Install-ElvUI -WoWPath $wowPath -Flavor Retail, retail
+
+            Should-Be -Actual $script:downloadCount -Expected 1
+            Test-ElvUIInstalled -WoWPath $wowPath -GameFolder '_retail_' | Should-BeTrue
+        }
+
+        It 'Asks for confirmation only one time for each game version' {
+            $saveCommand = InModuleScope ElvUI { Get-Command -Name Save-TukuiAddonArchive -CommandType Function }
+
+            $saveCommand.Parameters.ContainsKey('Confirm') | Should-BeFalse
+        }
+
         It 'Creates Interface\AddOns when the game folder does not have it' {
             $wowPath = New-TestWoWFolder -GameFolder '_forever_' -WithoutAddOns
 
@@ -172,6 +192,18 @@ Describe 'Install-ElvUI' {
             $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
 
             Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @('Auto')
+        }
+
+        It 'Completes Flavor with only Auto when the WoWPath drive does not exist' {
+            $line = "Install-ElvUI -WoWPath 'NoSuchDrive:\World of Warcraft' -Flavor "
+
+            $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
+
+            Should-BeCollection -Actual @($completion.CompletionMatches.CompletionText) -Expected @('Auto')
+        }
+
+        It 'Throws with the next step when the WoWPath drive does not exist' {
+            { Install-ElvUI -WoWPath 'NoSuchDrive:\World of Warcraft' } | Should-Throw -ExceptionMessage '*No World of Warcraft game version*Use -WoWPath*'
         }
     }
 
