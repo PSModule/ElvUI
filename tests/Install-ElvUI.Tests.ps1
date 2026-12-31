@@ -122,10 +122,15 @@ Describe 'Install-ElvUI' {
             # A non-interactive process fails at once on a prompt, so any extra prompt fails this test.
             # Only the network call is replaced; Invoke-WebRequest is shadowed so that Save-TukuiAddonArchive still runs.
             $addOnsPath = Join-Path -Path (New-TestWoWFolder -GameFolder '_forever_') -ChildPath '_forever_\Interface\AddOns'
-            $moduleBase = (Get-Module -Name ElvUI).ModuleBase
+            $module = Get-Module -Name ElvUI
+            $moduleFile = Join-Path -Path $module.ModuleBase -ChildPath "$($module.Name).psd1"
+            if (-not (Test-Path -LiteralPath $moduleFile)) {
+                $moduleFile = $module.Path
+            }
             $child = @"
 `$ErrorActionPreference = 'Stop'
-Import-Module -Name '$moduleBase'
+`$PSStyle.OutputRendering = 'PlainText'
+Import-Module -Name '$moduleFile'
 & (Get-Module -Name ElvUI) {
     `$script:packageZip = '$script:packageZip'
     function script:Invoke-WebRequest { param(`$Uri, `$OutFile, `$ErrorAction) Copy-Item -LiteralPath `$script:packageZip -Destination `$OutFile }
