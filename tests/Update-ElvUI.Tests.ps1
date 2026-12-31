@@ -38,7 +38,7 @@ Describe 'Update-ElvUI' {
 
     Context 'Game version selection' {
         BeforeAll {
-            # The Tukui API and download are replaced with a local package so the real update runs offline.
+            # The module-owned Tukui API and download functions return a local package, so the real update runs offline.
             $packageSource = Join-Path -Path $TestDrive -ChildPath 'package'
             foreach ($name in 'ElvUI', 'ElvUI_Libraries', 'ElvUI_Options') {
                 $null = New-Item -ItemType Directory -Path (Join-Path -Path $packageSource -ChildPath $name)
@@ -56,7 +56,7 @@ Describe 'Update-ElvUI' {
                     Directories = @('ElvUI', 'ElvUI_Libraries', 'ElvUI_Options')
                 }
             }
-            Mock -ModuleName ElvUI Invoke-WebRequest { Copy-Item -LiteralPath $script:packageZip -Destination $OutFile }
+            Mock -ModuleName ElvUI Save-TukuiAddonArchive { Copy-Item -LiteralPath $script:packageZip -Destination $Path }
 
             function New-TestWoWFolder {
                 param(
@@ -103,7 +103,7 @@ Describe 'Update-ElvUI' {
         It 'Throws when the given game version is not installed' {
             $wowPath = New-TestWoWFolder -InstalledVersion @{ '_retail_' = '15.00' }
 
-            { Update-ElvUI -WoWPath $wowPath -Flavor Forever } | Should-Throw -ExceptionMessage '*Forever*'
+            { Update-ElvUI -WoWPath $wowPath -Flavor Forever } | Should-Throw -ExceptionMessage "*'Forever' is not installed*-WoWPath*"
         }
 
         It 'Completes Flavor with Auto and only the installed game versions' {
