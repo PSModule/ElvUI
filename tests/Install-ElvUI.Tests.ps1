@@ -199,7 +199,7 @@ Import-Module -Name '$moduleFile'
 
         It 'Completes Flavor names that start with the typed text, regardless of letter case' {
             $wowPath = New-TestWoWFolder -GameFolder '_retail_', '_forever_'
-            $line = "Install-ElvUI -WoWPath '$wowPath' -Flavor fo"
+            $line = "Install-ElvUI -WoWPath '$wowPath' -Flavor fOr"
 
             $completion = TabExpansion2 -inputScript $line -cursorColumn $line.Length
 
