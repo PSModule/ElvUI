@@ -38,9 +38,9 @@
         [Parameter()]
         [string] $WoWPath = 'C:\Program Files (x86)\World of Warcraft',
 
-        # Game versions to target. 'Auto' targets all installed game versions.
+        # Game versions to target: Auto, Retail, Classic, ClassicEra, or Forever.
+        # 'Auto' targets all installed game versions. Tab completion shows only the installed game versions.
         [Parameter()]
-        [ValidateSet('Auto', 'Retail', 'Classic', 'ClassicEra', 'Forever')]
         [string[]] $Flavor = 'Auto',
 
         # Force reinstall even if the installed version matches the latest.

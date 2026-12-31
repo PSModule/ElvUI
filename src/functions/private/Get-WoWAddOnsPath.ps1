@@ -55,7 +55,7 @@
 
     foreach ($name in $selected) {
         if (-not $script:WoWFlavors.Contains($name)) {
-            throw "Unknown game version '$name'. Valid values: $($script:WoWFlavors.Keys -join ', ')."
+            throw "Unknown game version '$name'. Valid values: Auto, $($script:WoWFlavors.Keys -join ', ')."
         }
         $gamePath = Join-Path -Path $WoWPath -ChildPath $script:WoWFlavors[$name]
         if (-not (Test-Path -LiteralPath $gamePath -PathType Container)) {
