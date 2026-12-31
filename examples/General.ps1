@@ -6,14 +6,17 @@
 # Import the module
 Import-Module -Name ElvUI
 
-# Update ElvUI to the latest version
+# Update ElvUI in every installed game version (Retail, Classic, Classic Era, Forever)
 Update-ElvUI
 
 # Force reinstall even if already up to date
 Update-ElvUI -Force
 
-# Install ElvUI fresh
+# Install ElvUI fresh in every installed game version
 Install-ElvUI
 
-# Target a specific WoW installation and game flavor
-Update-ElvUI -WoWPath 'D:\Games\World of Warcraft' -Flavor '_classic_'
+# Update ElvUI only in WoW: Forever
+Update-ElvUI -Flavor Forever
+
+# Target a specific WoW installation and several game versions
+Update-ElvUI -WoWPath 'D:\Games\World of Warcraft' -Flavor Retail, Classic
