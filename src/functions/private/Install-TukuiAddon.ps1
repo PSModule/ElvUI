@@ -43,6 +43,10 @@
         Expand-Archive -Path $zipPath -DestinationPath $extractPath -Force -ErrorAction Stop
 
         # Remove old addon folders matching the known directory names
+        if (-not (Test-Path -LiteralPath $AddOnsPath)) {
+            Write-Verbose "  Creating $AddOnsPath"
+            $null = New-Item -ItemType Directory -Path $AddOnsPath -Force -ErrorAction Stop
+        }
         $normalizedAddOnsPath = [System.IO.Path]::GetFullPath($AddOnsPath)
         $trimChars = @([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
         $normalizedAddOnsPath = $normalizedAddOnsPath.TrimEnd($trimChars) + [System.IO.Path]::DirectorySeparatorChar

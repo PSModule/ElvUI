@@ -5,23 +5,26 @@
 
         .DESCRIPTION
         Fetches the latest ElvUI release from the Tukui API, downloads the ZIP archive,
-        and installs it to the World of Warcraft AddOns directory. Any existing ElvUI
-        folders are removed before the new version is copied into place.
+        and installs it to the AddOns folder of each selected World of Warcraft game version.
+        Any existing ElvUI folders are removed before the new version is copied into place.
+
+        By default (-Flavor Auto), ElvUI is installed into every game version that is
+        installed in the World of Warcraft folder. Use -Flavor to select game versions.
 
         .EXAMPLE
         Install-ElvUI
 
-        Installs ElvUI to the default retail WoW AddOns folder.
+        Installs ElvUI into every installed game version, for example Retail and Forever.
 
         .EXAMPLE
-        Install-ElvUI -WoWPath 'D:\Games\World of Warcraft'
+        Install-ElvUI -Flavor Forever
 
-        Installs ElvUI using a custom WoW installation path.
+        Installs ElvUI only into WoW: Forever.
 
         .EXAMPLE
-        Install-ElvUI -Flavor '_classic_'
+        Install-ElvUI -WoWPath 'D:\Games\World of Warcraft' -Flavor Retail, ClassicEra
 
-        Installs ElvUI to the Classic WoW AddOns folder.
+        Installs ElvUI into Retail and Classic Era, using a custom WoW installation path.
     #>
     [CmdletBinding(SupportsShouldProcess)]
     param(
@@ -29,17 +32,19 @@
         [Parameter()]
         [string] $WoWPath = 'C:\Program Files (x86)\World of Warcraft',
 
-        # WoW game flavor to target.
+        # Game versions to target. 'Auto' targets all installed game versions.
         [Parameter()]
-        [ValidateSet('_retail_', '_classic_', '_classic_era_')]
-        [string] $Flavor = '_retail_'
+        [ValidateSet('Auto', 'Retail', 'Classic', 'ClassicEra', 'Forever')]
+        [string[]] $Flavor = 'Auto'
     )
 
-    $addOnsPath = Get-WoWAddOnsPath -WoWPath $WoWPath -Flavor $Flavor
+    $targets = Get-WoWAddOnsPath -WoWPath $WoWPath -Flavor $Flavor
     $addon = Get-TukuiAddon -Name elvui
 
-    if ($PSCmdlet.ShouldProcess($addOnsPath, "Install $($addon.Name) $($addon.Version)")) {
-        Write-Verbose "Installing $($addon.Name) $($addon.Version) ..."
-        Install-TukuiAddon -AddOnsPath $addOnsPath -Addon $addon
+    foreach ($target in $targets) {
+        if ($PSCmdlet.ShouldProcess($target.AddOnsPath, "Install $($addon.Name) $($addon.Version) for $($target.Flavor)")) {
+            Write-Verbose "[$($target.Flavor)] Installing $($addon.Name) $($addon.Version) ..."
+            Install-TukuiAddon -AddOnsPath $target.AddOnsPath -Addon $addon
+        }
     }
 }
