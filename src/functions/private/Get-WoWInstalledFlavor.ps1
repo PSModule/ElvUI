@@ -37,6 +37,10 @@
         [string] $WoWPath
     )
 
+    if (-not (Test-Path -LiteralPath $WoWPath -PathType Container)) {
+        return
+    }
+
     foreach ($name in $script:WoWFlavors.Keys) {
         $gamePath = Join-Path -Path $WoWPath -ChildPath $script:WoWFlavors[$name]
         if (Test-Path -LiteralPath $gamePath -PathType Container) {
