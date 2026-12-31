@@ -26,9 +26,10 @@
     [OutputType([PSCustomObject])]
     [CmdletBinding()]
     param(
-        # Path to the World of Warcraft installation folder.
+        # Path to the World of Warcraft installation folder. The default is the Battle.net installer default:
+        # 'C:\Program Files (x86)\World of Warcraft' on Windows and '/Applications/World of Warcraft' on macOS.
         [Parameter()]
-        [string] $WoWPath = 'C:\Program Files (x86)\World of Warcraft',
+        [string] $WoWPath = $script:WoWDefaultPath,
 
         # Game versions to resolve. 'Auto' selects all installed game versions.
         [Parameter()]

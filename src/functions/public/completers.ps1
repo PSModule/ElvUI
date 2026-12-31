@@ -2,7 +2,7 @@
     param($commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters)
     $null = $commandName, $parameterName, $wordToComplete, $commandAst, $fakeBoundParameters
 
-    $wowPath = 'C:\Program Files (x86)\World of Warcraft'
+    $wowPath = $script:WoWDefaultPath
     if ($fakeBoundParameters.ContainsKey('WoWPath')) {
         $wowPath = $fakeBoundParameters['WoWPath']
     }
